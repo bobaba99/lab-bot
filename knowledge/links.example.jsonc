@@ -1,0 +1,29 @@
+// Public links the bot can share when relevant (Notion pages, shared Drives,
+// reimbursement forms, sign-up sheets, etc.). Copy to "links.jsonc" and edit.
+// Each entry: a short label, the URL, and a one-line description of when it's
+// useful. The bot includes these in its knowledge so it can hand out the right
+// link with an answer. Use only links that are safe to share with lab members.
+{
+  "links": [
+    {
+      "label": "Lab manual (canonical)",
+      "url": "https://example.com/lab-manual",
+      "description": "The full, always-current lab manual."
+    },
+    {
+      "label": "Reimbursement form",
+      "url": "https://example.com/reimbursement",
+      "description": "Submit conference and supply reimbursements here."
+    },
+    {
+      "label": "Meeting sign-up",
+      "url": "https://example.com/lab-meeting-schedule",
+      "description": "Claim your lab-meeting presentation slot."
+    },
+    {
+      "label": "Shared reference library",
+      "url": "https://example.com/zotero-group",
+      "description": "Join the lab's shared Zotero group library."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@labbot/app",
+  "version": "0.1.0",
+  "description": "LabBot entry point: boots the configured provider and platform adapters, plus the interactive setup wizard.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc --build",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "setup": "tsx src/setup.ts",
+    "smoke": "tsx src/smoke.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.9.0",
+    "@labbot/adapters": "*",
+    "@labbot/core": "*",
+    "@labbot/providers": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

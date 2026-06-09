@@ -1,0 +1,32 @@
+{
+  "name": "lab-bot",
+  "version": "0.1.0",
+  "description": "An open-source chat bot any research lab can drop into Discord, Slack, or the web to cut a PI's repetitive admin: answer lab-manual questions, guide students through presentations/posters/manuscripts, and gate work quality against lab criteria before it reaches the PI.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "workspaces": [
+    "packages/core",
+    "packages/providers",
+    "packages/adapters",
+    "packages/app"
+  ],
+  "scripts": {
+    "setup": "npm run -w @labbot/app setup",
+    "start": "npm run -w @labbot/app start",
+    "dev": "npm run -w @labbot/app dev",
+    "smoke": "npm run -w @labbot/app smoke",
+    "build": "tsc --build",
+    "typecheck": "tsc --build --dry 2>/dev/null || tsc --build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.8"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@labbot/providers",
+  "version": "0.1.0",
+  "description": "LabBot AI providers: Anthropic (Claude), OpenAI, and Ollama behind one interface with simple/reasoning model tiers.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@labbot/core": "*",
+    "openai": "^4.77.0"
+  }
+}

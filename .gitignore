@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Secrets and local config (never commit)
+.env
+.env.local
+labbot.config.jsonc
+
+# Lab's own knowledge base (keep only the *.example.* templates in git)
+knowledge/*
+!knowledge/*.example.md
+!knowledge/*.example.jsonc
+
+# Logs and OS cruft
+*.log
+.DS_Store

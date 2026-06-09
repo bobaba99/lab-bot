@@ -1,0 +1,31 @@
+{
+  "name": "@labbot/adapters",
+  "version": "0.1.0",
+  "description": "LabBot platform adapters: Discord, Slack, and a web chat widget, normalized to the core engine.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@labbot/core": "*",
+    "@slack/bolt": "^4.2.0",
+    "cors": "^2.8.5",
+    "discord.js": "^14.17.0",
+    "express": "^5.0.0",
+    "multer": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12"
+  }
+}

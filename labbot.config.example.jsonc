@@ -1,0 +1,69 @@
+// ===========================================================================
+// LabBot configuration. Copy this file to "labbot.config.jsonc" and edit it,
+// or just run `npm run setup` and answer the questions — it writes this for you.
+//
+// This file holds your NON-SECRET choices. API keys and bot tokens go in `.env`.
+// `//` comments are allowed (this is JSONC, not plain JSON).
+// ===========================================================================
+{
+  // Shown to users and used in the bot's tone, e.g. "the Smith Lab".
+  "labName": "Example Lab",
+
+  // Which AI provider to use. Pick exactly ONE: "anthropic" | "openai" | "ollama".
+  //   anthropic -> Claude   (needs ANTHROPIC_API_KEY)
+  //   openai    -> GPT       (needs OPENAI_API_KEY)
+  //   ollama    -> free/open models, cloud or local (OLLAMA_API_KEY optional)
+  "provider": "anthropic",
+
+  // Optional model overrides. Leave blank ("") to use good defaults for the
+  // provider above. "simple" answers quick lookups cheaply; "reasoning" handles
+  // guidance and work review. You usually don't need to touch these.
+  "models": {
+    "simple": "",
+    "reasoning": ""
+  },
+
+  // Turn each chat entry point on/off. Web is the universal fallback and also
+  // gives you an embeddable chat widget. You can enable any combination.
+  "platforms": {
+    "discord": true,
+    "slack": false,
+    "web": true
+  },
+
+  // Where your lab's knowledge lives. Paths are relative to the project root.
+  // See docs/KNOWLEDGE_BASE.md for how to write each file.
+  "knowledge": {
+    "manual": "knowledge/lab-manual.md", // your lab manual (markdown)
+    "guidelines": "knowledge/guidelines.md", // optional: presentation/poster/manuscript advice
+    "reviewCriteria": "knowledge/review-criteria.md", // checklist the review gate scores against
+    "links": "knowledge/links.jsonc", // optional: public links (Notion, Drive, forms…)
+    "extraDocs": [] // optional: extra .md/.txt files to fold into the knowledge base
+  },
+
+  // The "review gate": a student submits work, the bot checks it against your
+  // review-criteria checklist, and — only if it passes — tells them how to send
+  // it on. The bot never forwards anything itself; the student does.
+  "reviewGate": {
+    "enabled": true,
+
+    // Work types you accept. Each must have a matching "## <type>" section in
+    // your review-criteria.md.
+    "workTypes": ["presentation", "poster", "manuscript"],
+
+    // Largest single uploaded file the bot will accept, in megabytes.
+    "maxFileSizeMb": 15,
+
+    // Shown when a submission PASSES every criterion. Tell the student exactly
+    // who to send the work to and how (a name, a channel, an email, a form…).
+    "escalation": "Nice — your work passes the lab's minimum checklist. Send it to your mentor or the PI for a real review: <add your lab's instructions here>."
+  },
+
+  // Settings for the web entry point (only used if platforms.web = true).
+  "web": {
+    "port": 8787,
+    // Browser origins allowed to call the bot. Use ["*"] while testing; lock it
+    // to your site (e.g. ["https://mylab.example.edu"]) before going public.
+    "corsOrigins": ["*"]
+  }
+}
