@@ -8,3 +8,8 @@
 
 export * from "./types.js";
 export * from "./config.js";
+export * from "./knowledge.js";
+export * from "./router.js";
+export * from "./prompts.js";
+export * from "./responder.js";
+export * from "./splitMessage.js";
