@@ -14,7 +14,7 @@ const kb: KnowledgeBase = {
 };
 
 const config = {
-  reviewGate: { enabled: true, workTypes: ["poster"], maxFileSizeMb: 15, escalation: "send it on" },
+  reviewGate: { enabled: true, workTypes: ["poster"], maxFileSizeMb: 15, maxFiles: 10, escalation: "send it on" },
 } as LabBotConfig;
 
 function fakeProvider(reply = "provider-reply"): Provider {
@@ -64,6 +64,27 @@ describe("createResponder", () => {
     const respond = createResponder({ provider: fakeProvider(), kb, config, handleReview });
     await respond(msg("", [{ filename: "poster.pdf", bytes: Buffer.from("x") }]));
     expect(handleReview).toHaveBeenCalled();
+  });
+
+  it("forwards an image attachment to the provider on a guidance question", async () => {
+    const provider = fakeProvider();
+    // Disable the review gate so an attachment + guidance text stays in guidance.
+    const guidanceConfig = { reviewGate: { ...config.reviewGate, enabled: false } } as LabBotConfig;
+    const respond = createResponder({ provider, kb, config: guidanceConfig, handleReview: vi.fn() });
+    await respond(msg("How is this figure?", [{ filename: "fig.png", bytes: Buffer.from("img") }]));
+    const call = (provider.generate as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    expect(call.attachments).toHaveLength(1);
+    expect(call.attachments[0]).toMatchObject({ kind: "image", mediaType: "image/png" });
+  });
+
+  it("folds an attached document's text into the prompt on a guidance question", async () => {
+    const provider = fakeProvider();
+    const guidanceConfig = { reviewGate: { ...config.reviewGate, enabled: false } } as LabBotConfig;
+    const respond = createResponder({ provider, kb, config: guidanceConfig, handleReview: vi.fn() });
+    await respond(msg("Any tips on my abstract?", [{ filename: "abstract.md", bytes: Buffer.from("My abstract text.") }]));
+    const call = (provider.generate as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    expect(call.userMessage).toContain("My abstract text.");
+    expect(call.userMessage).toContain("abstract.md");
   });
 
   it("returns a prompt when the message is empty and has no files", async () => {

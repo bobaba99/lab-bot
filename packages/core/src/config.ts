@@ -66,6 +66,8 @@ const reviewGateSchema = z
     enabled: z.boolean().default(true),
     workTypes: z.array(z.string().min(1)).default(["presentation", "poster", "manuscript"]),
     maxFileSizeMb: z.number().positive().max(100).default(15),
+    /** Max files accepted in a single submission (DoS guard). */
+    maxFiles: z.number().int().positive().max(50).default(10),
     escalation: z.string().min(1).default("Your work passes the lab's checklist — send it on to your mentor or PI."),
   })
   .default({});

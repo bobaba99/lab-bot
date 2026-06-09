@@ -10,7 +10,7 @@ function fakeConfig(overrides: Partial<LabBotConfig> = {}): LabBotConfig {
     models: { simple: "", reasoning: "" },
     platforms: { discord: false, slack: false, web: true },
     knowledge: { manual: "knowledge/lab-manual.md", extraDocs: [] },
-    reviewGate: { enabled: true, workTypes: [], maxFileSizeMb: 15, escalation: "x" },
+    reviewGate: { enabled: true, workTypes: [], maxFileSizeMb: 15, maxFiles: 10, escalation: "x" },
     web: { port: 8787, corsOrigins: ["*"] },
     resolvedModels: { simple: "s", reasoning: "r" },
     rootDir: "/tmp",

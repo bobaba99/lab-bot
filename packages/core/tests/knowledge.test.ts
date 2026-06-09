@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { writeFileSync, rmSync, mkdtempSync, mkdirSync } from "node:fs";
+import { writeFileSync, rmSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { loadKnowledge, assembleKnowledge } from "../src/knowledge.js";
@@ -20,7 +20,7 @@ function fixtureConfig(dir: string, overrides: Partial<LabBotConfig["knowledge"]
       extraDocs: [],
       ...overrides,
     },
-    reviewGate: { enabled: true, workTypes: ["poster"], maxFileSizeMb: 15, escalation: "x" },
+    reviewGate: { enabled: true, workTypes: ["poster"], maxFileSizeMb: 15, maxFiles: 10, escalation: "x" },
     web: { port: 8787, corsOrigins: ["*"] },
     resolvedModels: { simple: "s", reasoning: "r" },
     rootDir: dir,

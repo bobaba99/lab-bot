@@ -54,6 +54,9 @@
     // Largest single uploaded file the bot will accept, in megabytes.
     "maxFileSizeMb": 15,
 
+    // Most files a student can attach to one submission.
+    "maxFiles": 10,
+
     // Shown when a submission PASSES every criterion. Tell the student exactly
     // who to send the work to and how (a name, a channel, an email, a form…).
     "escalation": "Nice — your work passes the lab's minimum checklist. Send it to your mentor or the PI for a real review: <add your lab's instructions here>."

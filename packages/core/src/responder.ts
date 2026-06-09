@@ -8,10 +8,11 @@
  */
 
 import type { LabBotConfig } from "./config.js";
+import { extractFiles, ExtractionError, fenceUntrusted } from "./extract.js";
 import type { KnowledgeBase } from "./knowledge.js";
 import { buildSystemPrompt } from "./prompts.js";
 import { route } from "./router.js";
-import type { IncomingMessage, OutgoingReply, Provider } from "./types.js";
+import type { Attachment, IncomingMessage, OutgoingReply, Provider } from "./types.js";
 
 /**
  * Handles a routed "review" message. Implemented in reviewGate.ts and injected
@@ -70,10 +71,31 @@ export function createResponder(deps: ResponderDeps) {
         return { text };
       }
 
+      // Non-review modes can still carry files (e.g. "how's this figure?").
+      // Extract them: document text is folded into the prompt, images go to the
+      // provider's vision input. A bad file yields a friendly message.
+      let attachments: Attachment[] = [];
+      if (hasAttachment && message.rawFiles) {
+        try {
+          attachments = await extractFiles(
+            message.rawFiles,
+            config.reviewGate.maxFileSizeMb,
+            config.reviewGate.maxFiles,
+          );
+        } catch (e) {
+          if (e instanceof ExtractionError) return { text: e.message };
+          throw e;
+        }
+      }
+      const textAttachments = attachments.filter((a) => a.kind === "text");
+      const imageAttachments = attachments.filter((a) => a.kind === "image");
+
       const system = buildSystemPrompt(kb, decision.mode);
+      const userMessage = composeUserMessage(message.text, textAttachments);
       const reply = await provider.generate({
         system,
-        userMessage: message.text,
+        userMessage,
+        attachments: imageAttachments,
         tier: decision.tier,
       });
       return { text: reply || EMPTY_REPLY };
@@ -84,4 +106,15 @@ export function createResponder(deps: ResponderDeps) {
       };
     }
   };
+}
+
+/** Fold any extracted document text into the user's message for non-review modes. */
+function composeUserMessage(text: string, textAttachments: Attachment[]): string {
+  const docs = textAttachments
+    .filter((a): a is Extract<Attachment, { kind: "text" }> => a.kind === "text")
+    // Fence untrusted file content (same protection as the review path).
+    .map((a) => fenceUntrusted(`Attached file "${a.filename}"`, a.text));
+  if (docs.length === 0) return text;
+  const header = text.trim() ? text.trim() : "(See the attached file.)";
+  return [header, ...docs].join("\n\n");
 }
