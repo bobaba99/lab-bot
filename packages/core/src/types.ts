@@ -8,6 +8,23 @@
 export type Tier = "simple" | "reasoning";
 
 /**
+ * Image MIME types accepted for vision input. Kept in core so the file
+ * extractor and every provider agree on the same set.
+ */
+export const SUPPORTED_IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+] as const;
+export type SupportedImageType = (typeof SUPPORTED_IMAGE_TYPES)[number];
+
+/** Type guard for a supported image MIME type. */
+export function isSupportedImageType(mediaType: string): mediaType is SupportedImageType {
+  return (SUPPORTED_IMAGE_TYPES as readonly string[]).includes(mediaType);
+}
+
+/**
  * What the user is trying to do, decided by the router:
  * - `manual`   — a lab-manual / logistics question
  * - `guidance` — presentation/poster/manuscript advice

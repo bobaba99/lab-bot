@@ -16,8 +16,8 @@
     "build": "tsc --build"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/sdk": "^0.102.0",
     "@labbot/core": "*",
-    "openai": "^4.77.0"
+    "openai": "^6.0.0"
   }
 }
