@@ -16,7 +16,8 @@
     "@clack/prompts": "^0.9.0",
     "@labbot/adapters": "*",
     "@labbot/core": "*",
-    "@labbot/providers": "*"
+    "@labbot/providers": "*",
+    "dotenv": "^16.4.0"
   },
   "devDependencies": {
     "tsx": "^4.19.0"
