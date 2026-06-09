@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "setup": "npm run -w @labbot/app setup",
+    "prestart": "npm run build",
     "start": "npm run -w @labbot/app start",
     "dev": "npm run -w @labbot/app dev",
     "smoke": "npm run -w @labbot/app smoke",

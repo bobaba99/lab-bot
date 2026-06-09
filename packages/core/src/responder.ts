@@ -88,7 +88,17 @@ export function createResponder(deps: ResponderDeps) {
         }
       }
       const textAttachments = attachments.filter((a) => a.kind === "text");
-      const imageAttachments = attachments.filter((a) => a.kind === "image");
+      let imageAttachments = attachments.filter((a) => a.kind === "image");
+
+      // If the model can't see images, don't send them silently — drop them and
+      // tell the user, so they know the answer didn't account for the image.
+      let imageNotice = "";
+      if (imageAttachments.length > 0 && !provider.supportsVision(decision.tier)) {
+        imageNotice =
+          "\n\n_(Note: the configured model can't read images, so your image wasn't analyzed. " +
+          "Describe it in text, or switch to a vision-capable model.)_";
+        imageAttachments = [];
+      }
 
       const system = buildSystemPrompt(kb, decision.mode);
       const userMessage = composeUserMessage(message.text, textAttachments);
@@ -98,7 +108,7 @@ export function createResponder(deps: ResponderDeps) {
         attachments: imageAttachments,
         tier: decision.tier,
       });
-      return { text: reply || EMPTY_REPLY };
+      return { text: (reply || EMPTY_REPLY) + imageNotice };
     } catch (error) {
       console.error(`[responder] error handling message from ${message.platform}:`, error);
       return {

@@ -226,4 +226,16 @@ describe("handleReview", () => {
     const out = await handleReview({ message: msg("review: my poster"), workType: "poster", provider: provider("garbage"), kb, config });
     expect(out).toMatch(/trouble producing a structured review/);
   });
+
+  it("retries once and recovers when the first response is malformed", async () => {
+    // First call: garbage. Second call: valid JSON. Should produce a verdict.
+    const gen = vi
+      .fn<(req: unknown) => Promise<string>>()
+      .mockResolvedValueOnce("not json")
+      .mockResolvedValueOnce(JSON.stringify(verdict));
+    const flaky: Provider = { name: "fake", supportsVision: () => true, generate: gen };
+    const out = await handleReview({ message: msg("review: my poster"), workType: "poster", provider: flaky, kb, config });
+    expect(out).toContain("Review of your poster");
+    expect(gen).toHaveBeenCalledTimes(2);
+  });
 });

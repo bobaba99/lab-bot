@@ -274,15 +274,22 @@ export async function handleReview(args: {
   const system = buildReviewPrompt(kb, section.workType, section.items);
   const userMessage = buildSubmissionText(message, textAttachments);
 
-  const raw = await provider.generate({
-    system,
-    userMessage,
-    attachments: imageAttachments,
-    tier: "reasoning",
-    jsonSchema: verdictSchema(),
-  });
+  // Small/open models occasionally emit malformed JSON. Try once more before
+  // giving up — a single retry turns most transient parse failures into a
+  // valid verdict at negligible cost.
+  let verdict: Verdict | undefined;
+  for (let attempt = 0; attempt < 2 && !verdict; attempt++) {
+    const raw = await provider.generate({
+      system,
+      userMessage,
+      attachments: imageAttachments,
+      tier: "reasoning",
+      jsonSchema: verdictSchema(),
+    });
+    verdict = parseVerdict(raw);
+    if (!verdict) console.warn(`[reviewGate] verdict parse failed (attempt ${attempt + 1}/2)`);
+  }
 
-  const verdict = parseVerdict(raw);
   if (!verdict) {
     return "I had trouble producing a structured review just now. Please try resending your work.";
   }

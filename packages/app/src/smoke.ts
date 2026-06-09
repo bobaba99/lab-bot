@@ -14,7 +14,9 @@ import { createProvider } from "@labbot/providers";
 async function main(): Promise<void> {
   let config;
   try {
-    config = loadConfig();
+    // Resolve config from where `npm run smoke` was invoked (the repo root),
+    // not the app package dir.
+    config = loadConfig({ rootDir: process.env.INIT_CWD ?? process.cwd() });
   } catch (error) {
     if (error instanceof ConfigError) {
       console.error(`\n✖ ${error.message}\n`);

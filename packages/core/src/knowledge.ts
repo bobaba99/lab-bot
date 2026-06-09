@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse as parseJsonc } from "jsonc-parser";
-import type { LabBotConfig } from "./config.js";
+import { ConfigError, type LabBotConfig } from "./config.js";
 import type { Mode } from "./types.js";
 
 /** One public link the bot can share. */
@@ -36,15 +36,34 @@ function isShareableUrl(url: string): boolean {
   return /^(https?:|mailto:)/i.test(url.trim());
 }
 
-/** Read a UTF-8 file relative to the project root; undefined if path is blank. */
-function readOptional(rootDir: string, relPath: string | undefined): string | undefined {
+/**
+ * Read a UTF-8 file relative to the project root, turning a missing-file error
+ * into a friendly {@link ConfigError} that names the path and the config key.
+ */
+function readKbFile(rootDir: string, relPath: string, configKey: string): string {
+  try {
+    return readFileSync(resolve(rootDir, relPath), "utf-8");
+  } catch {
+    throw new ConfigError(
+      `Knowledge file not found: "${relPath}" (knowledge.${configKey} in labbot.config.jsonc).\n` +
+        `Create it, fix the path, or run \`npm run setup\` to copy the example files into knowledge/.`,
+    );
+  }
+}
+
+/** Read an optional KB file; undefined if the path is blank, friendly error if it's set but missing. */
+function readOptional(
+  rootDir: string,
+  relPath: string | undefined,
+  configKey: string,
+): string | undefined {
   if (!relPath || relPath.trim().length === 0) return undefined;
-  return readFileSync(resolve(rootDir, relPath), "utf-8");
+  return readKbFile(rootDir, relPath, configKey);
 }
 
 /** Parse the links JSONC file into a clean LinkEntry[] (empty on absence). */
 function loadLinks(rootDir: string, relPath: string | undefined): LinkEntry[] {
-  const text = readOptional(rootDir, relPath);
+  const text = readOptional(rootDir, relPath, "links");
   if (text === undefined) return [];
   const parsed = parseJsonc(text) as { links?: unknown } | undefined;
   const raw = parsed?.links;
@@ -70,18 +89,18 @@ function loadLinks(rootDir: string, relPath: string | undefined): LinkEntry[] {
 export function loadKnowledge(config: LabBotConfig): KnowledgeBase {
   const { rootDir, knowledge } = config;
 
-  const manual = readFileSync(resolve(rootDir, knowledge.manual), "utf-8");
+  const manual = readKbFile(rootDir, knowledge.manual, "manual");
 
   const extraDocs = knowledge.extraDocs.map((rel) => ({
     name: rel.split("/").pop() ?? rel,
-    text: readFileSync(resolve(rootDir, rel), "utf-8"),
+    text: readKbFile(rootDir, rel, "extraDocs"),
   }));
 
   return {
     labName: config.labName,
     manual,
-    guidelines: readOptional(rootDir, knowledge.guidelines),
-    reviewCriteria: readOptional(rootDir, knowledge.reviewCriteria),
+    guidelines: readOptional(rootDir, knowledge.guidelines, "guidelines"),
+    reviewCriteria: readOptional(rootDir, knowledge.reviewCriteria, "reviewCriteria"),
     links: loadLinks(rootDir, knowledge.links),
     extraDocs,
   };

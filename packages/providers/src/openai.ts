@@ -8,20 +8,20 @@
  */
 
 import OpenAI from "openai";
-import { isSupportedImageType, type ChatRequest, type Provider, type Tier } from "@labbot/core";
+import { isSupportedImageType, type ChatRequest, type ModelTiers, type Provider, type Tier } from "@labbot/core";
 
 /** Upper bound on output tokens (parity with the Anthropic provider). */
 const MAX_OUTPUT_TOKENS = 16000;
 
 export interface OpenAIProviderOptions {
   apiKey: string;
-  models: { simple: string; reasoning: string };
+  models: ModelTiers;
 }
 
 export class OpenAIProvider implements Provider {
   readonly name = "openai";
   readonly #client: OpenAI;
-  readonly #models: { simple: string; reasoning: string };
+  readonly #models: ModelTiers;
 
   constructor(options: OpenAIProviderOptions) {
     this.#client = new OpenAI({ apiKey: options.apiKey });

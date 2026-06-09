@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse as parseJsonc, printParseErrorCode, type ParseError } from "jsonc-parser";
 import { z } from "zod";
+import type { ModelTiers } from "./types.js";
 
 /** Supported AI providers. The lab picks exactly one. */
 export const PROVIDERS = ["anthropic", "openai", "ollama"] as const;
@@ -21,7 +22,7 @@ export type ProviderName = (typeof PROVIDERS)[number];
  * fields blank, so a non-technical user never has to know model ids.
  * Kept here (data only) so providers can import them without a cycle.
  */
-export const DEFAULT_MODELS: Record<ProviderName, { simple: string; reasoning: string }> = {
+export const DEFAULT_MODELS: Record<ProviderName, ModelTiers> = {
   // Claude: Haiku is fast/cheap for lookups; Opus handles guidance and review.
   anthropic: { simple: "claude-haiku-4-5", reasoning: "claude-opus-4-8" },
   // OpenAI defaults mirror the original lab bot.
@@ -99,7 +100,7 @@ export type RawConfig = z.infer<typeof configSchema>;
  */
 export interface LabBotConfig extends RawConfig {
   /** Resolved (never-blank) model ids for the active provider. */
-  resolvedModels: { simple: string; reasoning: string };
+  resolvedModels: ModelTiers;
   /** Secrets read from the environment. */
   secrets: {
     anthropicApiKey?: string;

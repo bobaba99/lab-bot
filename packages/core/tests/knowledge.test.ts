@@ -3,7 +3,7 @@ import { writeFileSync, rmSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { loadKnowledge, assembleKnowledge } from "../src/knowledge.js";
-import type { LabBotConfig } from "../src/config.js";
+import { ConfigError, type LabBotConfig } from "../src/config.js";
 
 /** Build a config pointing at fixtures in `dir`. */
 function fixtureConfig(dir: string, overrides: Partial<LabBotConfig["knowledge"]> = {}): LabBotConfig {
@@ -83,6 +83,17 @@ describe("knowledge", () => {
     writeFileSync(join(dir, "policy.md"), "Be kind.");
     const kb = loadKnowledge(fixtureConfig(dir, { extraDocs: ["policy.md"] }));
     expect(kb.extraDocs).toEqual([{ name: "policy.md", text: "Be kind." }]);
+  });
+
+  it("throws a friendly ConfigError when the manual file is missing", () => {
+    expect(() => loadKnowledge(fixtureConfig(dir, { manual: "nope.md" }))).toThrowError(ConfigError);
+    expect(() => loadKnowledge(fixtureConfig(dir, { manual: "nope.md" }))).toThrowError(/knowledge\.manual/);
+  });
+
+  it("throws a friendly ConfigError when an optional file is set but missing", () => {
+    expect(() => loadKnowledge(fixtureConfig(dir, { reviewCriteria: "missing.md" }))).toThrowError(
+      /knowledge\.reviewCriteria/,
+    );
   });
 
   describe("assembleKnowledge", () => {

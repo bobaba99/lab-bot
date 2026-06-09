@@ -7,6 +7,12 @@
 /** Model tier: cheap quick answers vs. the stronger reasoning model. */
 export type Tier = "simple" | "reasoning";
 
+/** The resolved model id for each tier. One source of truth across the codebase. */
+export interface ModelTiers {
+  simple: string;
+  reasoning: string;
+}
+
 /**
  * Image MIME types accepted for vision input. Kept in core so the file
  * extractor and every provider agree on the same set.

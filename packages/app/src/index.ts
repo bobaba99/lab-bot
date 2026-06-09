@@ -23,11 +23,19 @@ import { createAdapters } from "@labbot/adapters";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The static widget ships in this package's public/ folder.
 const WEB_STATIC_DIR = resolve(__dirname, "../public");
+// The project root holds labbot.config.jsonc + knowledge/. When started via
+// `npm start`, the cwd is the app package, so use npm's INIT_CWD (the directory
+// the command was run from); fall back to cwd for direct invocation.
+const PROJECT_ROOT = process.env.INIT_CWD ?? process.cwd();
 
 async function main(): Promise<void> {
   let config;
+  let kb;
   try {
-    config = loadConfig();
+    config = loadConfig({ rootDir: PROJECT_ROOT });
+    // loadKnowledge also throws ConfigError (e.g. a missing KB file), so keep
+    // it in the same friendly-error path.
+    kb = loadKnowledge(config);
   } catch (error) {
     if (error instanceof ConfigError) {
       console.error(`\n✖ Configuration problem:\n${error.message}\n`);
@@ -40,7 +48,6 @@ async function main(): Promise<void> {
     console.warn(`⚠ ${warning}`);
   }
 
-  const kb = loadKnowledge(config);
   const provider = createProvider(config);
   const respond = createResponder({ provider, kb, config, handleReview });
 

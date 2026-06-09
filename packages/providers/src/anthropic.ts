@@ -10,20 +10,20 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { isSupportedImageType, type ChatRequest, type Provider, type Tier } from "@labbot/core";
+import { isSupportedImageType, type ChatRequest, type ModelTiers, type Provider, type Tier } from "@labbot/core";
 
 /** Max output tokens. Generous for guidance/review; never the bottleneck. */
 const MAX_TOKENS = 8000;
 
 export interface AnthropicProviderOptions {
   apiKey: string;
-  models: { simple: string; reasoning: string };
+  models: ModelTiers;
 }
 
 export class AnthropicProvider implements Provider {
   readonly name = "anthropic";
   readonly #client: Anthropic;
-  readonly #models: { simple: string; reasoning: string };
+  readonly #models: ModelTiers;
 
   constructor(options: AnthropicProviderOptions) {
     this.#client = new Anthropic({ apiKey: options.apiKey });

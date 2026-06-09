@@ -87,6 +87,16 @@ describe("createResponder", () => {
     expect(call.userMessage).toContain("abstract.md");
   });
 
+  it("drops images and warns when a non-vision model gets one on a guidance question", async () => {
+    const provider: Provider = { name: "fake", supportsVision: () => false, generate: vi.fn(async () => "ans") };
+    const guidanceConfig = { reviewGate: { ...config.reviewGate, enabled: false } } as LabBotConfig;
+    const respond = createResponder({ provider, kb, config: guidanceConfig, handleReview: vi.fn() });
+    const out = await respond(msg("How's this figure?", [{ filename: "fig.png", bytes: Buffer.from("img") }]));
+    const call = (provider.generate as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    expect(call.attachments).toHaveLength(0); // image dropped, not sent blind
+    expect(out.text).toMatch(/can't read images/);
+  });
+
   it("returns a prompt when the message is empty and has no files", async () => {
     const respond = createResponder({ provider: fakeProvider(), kb, config, handleReview: vi.fn() });
     const out = await respond(msg("   "));

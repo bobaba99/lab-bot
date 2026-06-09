@@ -26,7 +26,11 @@ export interface RouteOptions {
   reviewEnabled: boolean;
   /** Extra domain keywords that should route to the guidance/reasoning path. */
   extraGuidanceKeywords?: string[];
-  /** Hard override from an adapter (e.g. a "Submit for review" button). */
+  /**
+   * Hard override from an adapter (e.g. a future "Submit for review" button or
+   * slash command). Reserved hook — no adapter sets it today; the web widget
+   * relies on attachment/keyword detection instead.
+   */
   forceReview?: boolean;
   /** True if the message carried a file attachment (nudges toward review). */
   hasAttachment?: boolean;

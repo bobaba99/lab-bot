@@ -107,10 +107,16 @@ elsewhere, point an iframe at that URL, and set `web.corsOrigins` to your site.
 LabBot runs anywhere Node 20+ runs. The simplest path is a **background worker**
 on [Render](https://render.com) or [Railway](https://railway.app):
 
-1. Push your repo to GitHub (your `.env` and `labbot.config.jsonc` are gitignored,
-   so set those values as the host's environment variables / a config file in the
-   host instead — or commit a non-secret `labbot.config.jsonc` and keep only
-   secrets in env).
+1. Push your repo to GitHub. Note what is **gitignored** and won't be on the host
+   by default: `.env`, `labbot.config.jsonc`, and your real `knowledge/` files.
+   You must get all three onto the host:
+   - **Secrets** (`.env` values) → set as the host's environment variables.
+   - **`labbot.config.jsonc`** → it has no secrets, so the simplest path is to
+     force-add it: `git add -f labbot.config.jsonc`. (Or create it on the host.)
+   - **`knowledge/`** → your manual/criteria aren't secret either; force-add them:
+     `git add -f knowledge/*.md knowledge/*.jsonc`. Without this the deployed bot
+     boots with an empty knowledge base and exits with a "Knowledge file not
+     found" error.
 2. Create a new **Background Worker** (or **Web Service** if you use the web
    widget and want it reachable).
    - **Build command:** `npm install && npm run build`

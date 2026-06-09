@@ -13,7 +13,7 @@
  */
 
 import OpenAI from "openai";
-import { isSupportedImageType, type ChatRequest, type Provider, type Tier } from "@labbot/core";
+import { isSupportedImageType, type ChatRequest, type ModelTiers, type Provider, type Tier } from "@labbot/core";
 
 /** Upper bound on output tokens (parity with the other providers). */
 const MAX_OUTPUT_TOKENS = 16000;
@@ -27,13 +27,13 @@ export interface OllamaProviderOptions {
   apiKey?: string;
   /** OLLAMA_BASE_URL override; otherwise inferred from whether a key is set. */
   baseUrl?: string;
-  models: { simple: string; reasoning: string };
+  models: ModelTiers;
 }
 
 export class OllamaProvider implements Provider {
   readonly name = "ollama";
   readonly #client: OpenAI;
-  readonly #models: { simple: string; reasoning: string };
+  readonly #models: ModelTiers;
 
   constructor(options: OllamaProviderOptions) {
     const baseURL = options.baseUrl ?? (options.apiKey ? CLOUD_BASE_URL : LOCAL_BASE_URL);
