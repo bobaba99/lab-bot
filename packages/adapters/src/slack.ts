@@ -8,6 +8,7 @@
 
 import bolt from "@slack/bolt";
 import { splitMessage, type MessageHandler, type PlatformAdapter, type RawFile } from "@labbot/core";
+import { downloadAll } from "./downloads.js";
 import { safeDownload } from "./safeFetch.js";
 
 const { App } = bolt;
@@ -102,24 +103,23 @@ export class SlackAdapter implements PlatformAdapter {
     }
   }
 
-  /** Download Slack file attachments (authenticated with the bot token). */
+  /** Download Slack file attachments in parallel (authenticated with the bot token). */
   async #downloadFiles(files: SlackFile[] | undefined): Promise<RawFile[]> {
-    if (!files || files.length === 0) return [];
-    const out: RawFile[] = [];
-    for (const f of files) {
-      if (!f.url_private || (f.size ?? 0) > MAX_FILE_BYTES) continue;
-      try {
+    const candidates = (files ?? []).filter(
+      (f): f is SlackFile & { url_private: string } => Boolean(f.url_private) && (f.size ?? 0) <= MAX_FILE_BYTES,
+    );
+    return downloadAll(
+      candidates,
+      async (f): Promise<RawFile | undefined> => {
         // Host-allowlisted, no redirects — the bot token must not leak off slack.com.
         const bytes = await safeDownload(f.url_private, SLACK_FILE_HOSTS, {
           Authorization: `Bearer ${this.#botToken}`,
         });
-        if (!bytes) continue;
-        out.push({ filename: f.name ?? "upload", bytes, mediaType: f.mimetype });
-      } catch (error) {
-        console.error(`[slack] failed to download file ${f.name}:`, error);
-      }
-    }
-    return out;
+        if (!bytes) return undefined;
+        return { filename: f.name ?? "upload", bytes, mediaType: f.mimetype };
+      },
+      (f, reason) => console.error(`[slack] failed to download file ${f.name}:`, reason),
+    );
   }
 }
 

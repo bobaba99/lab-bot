@@ -8,6 +8,7 @@
 
 import { Client, GatewayIntentBits, Partials, type Message } from "discord.js";
 import { splitMessage, type MessageHandler, type PlatformAdapter, type RawFile } from "@labbot/core";
+import { downloadAll } from "./downloads.js";
 import { safeDownload } from "./safeFetch.js";
 
 const DISCORD_MAX_LENGTH = 2000;
@@ -81,25 +82,25 @@ export class DiscordAdapter implements PlatformAdapter {
     }
   }
 
-  /** Fetch the bytes of any attachments on the message (host-allowlisted). */
+  /** Fetch the bytes of any attachments on the message, in parallel (host-allowlisted). */
   async #downloadAttachments(message: Message): Promise<RawFile[]> {
-    if (message.attachments.size === 0) return [];
-    const files: RawFile[] = [];
-    for (const attachment of message.attachments.values()) {
-      if (attachment.size > MAX_ATTACHMENT_BYTES) continue; // skip oversized; gate enforces real cap
-      try {
+    const attachments = [...message.attachments.values()].filter(
+      (attachment) => attachment.size <= MAX_ATTACHMENT_BYTES, // skip oversized; gate enforces real cap
+    );
+    return downloadAll(
+      attachments,
+      async (attachment): Promise<RawFile | undefined> => {
         const bytes = await safeDownload(attachment.url, DISCORD_CDN_HOSTS);
-        if (!bytes) continue;
-        files.push({
+        if (!bytes) return undefined;
+        return {
           filename: attachment.name ?? "upload",
           bytes,
           mediaType: attachment.contentType ?? undefined,
-        });
-      } catch (error) {
-        console.error(`[discord] failed to download attachment ${attachment.name}:`, error);
-      }
-    }
-    return files;
+        };
+      },
+      (attachment, reason) =>
+        console.error(`[discord] failed to download attachment ${attachment.name}:`, reason),
+    );
   }
 }
 
