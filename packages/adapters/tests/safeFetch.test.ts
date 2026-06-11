@@ -6,7 +6,7 @@ import { safeDownload } from "../src/safeFetch.js";
  * for allowlisted HTTPS hosts, and always with redirect: "error".
  */
 
-const fetchMock = vi.fn(async () => new Response("bytes", { status: 200 }));
+const fetchMock = vi.fn(async (_input: URL, _init?: RequestInit) => new Response("bytes", { status: 200 }));
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
@@ -62,5 +62,25 @@ describe("safeDownload", () => {
   it("returns undefined on a non-ok response", async () => {
     fetchMock.mockResolvedValueOnce(new Response("nope", { status: 404 }));
     expect(await safeDownload("https://cdn.discordapp.com/x", ["discordapp.com"])).toBeUndefined();
+  });
+
+  it("passes an abort signal to fetch so a hung host can't stall forever", async () => {
+    await safeDownload("https://cdn.discordapp.com/a/b.png", ["discordapp.com"]);
+    const opts = fetchMock.mock.calls[0]![1] as RequestInit;
+    expect(opts.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("rejects with a timeout error when the host never responds", async () => {
+    // Simulate an unresponsive host the way real fetch behaves: the promise
+    // settles only when its abort signal fires.
+    fetchMock.mockImplementationOnce((_input, init) => {
+      const signal = init?.signal;
+      return new Promise<Response>((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason));
+      });
+    });
+    await expect(
+      safeDownload("https://cdn.discordapp.com/a/b.png", ["discordapp.com"], {}, 25),
+    ).rejects.toHaveProperty("name", "TimeoutError");
   });
 });
